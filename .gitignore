@@ -1,0 +1,16 @@
+/assets/*
+!/assets/README.md
+/build/
+/original/
+/videos/
+/fonts/
+*.mp3
+*.lrc
+*.mp4
+*.zip
+*.ttf
+*.otf
+*.ttc
+__pycache__/
+.venv/
+.DS_Store
