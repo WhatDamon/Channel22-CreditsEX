@@ -10,7 +10,7 @@
 
 ## 快速开始
 
-准备 Python 3.13、GCC 或 Clang，以及支持 libx264 和 AAC 的 FFmpeg。macOS 和 Linux 已验证渲染流程。Windows 原生渲染尚未完整验证，可使用 WSL。
+准备 Python 3.13、GCC 或 Clang，以及支持 libx264 和 AAC 的 FFmpeg（含 ffprobe）。macOS 和 Linux 已验证渲染流程。Windows 原生渲染尚未完整验证，可使用 WSL。
 
 在项目根目录安装依赖并检查字体。只生成封面时，无需音乐和歌词。
 

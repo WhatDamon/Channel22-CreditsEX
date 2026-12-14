@@ -79,13 +79,54 @@ run(
     "-c:v",
     "libx264",
     "-crf",
-    "14",
+    "19",
+    "-threads",
+    "2",
+    "-preset",
+    "veryfast",
     "-video_track_timescale",
     "15360",
     intro,
 )
+
+
+# avc1 players can rely exclusively on the first sample description.
+def configuration(path):
+    return sp.check_output(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=extradata,time_base",
+            "-show_data",
+            str(path),
+        ]
+    )
+
+
 playlist = cache / "list.ffconcat"
-playlist.write_text(f"file '{intro.name}'\nduration 12\nfile '{base.name}'\n")
+playlist.write_text(
+    f"file '{intro.name}'\nduration 12\nfile '{base.name}'\n", encoding="utf8"
+)
+if configuration(intro) == configuration(base):
+    video = ["-c:v", "copy", "-bsf:v", "filter_units=remove_types=7|8"]
+else:
+    # Different builds or externally supplied encodes: produce one continuous AVC stream.
+    video = [
+        "-c:v",
+        "libx264",
+        "-preset",
+        "fast",
+        "-crf",
+        "16",
+        "-pix_fmt",
+        "yuv420p",
+        "-r",
+        "30",
+    ]
 run(
     "-f",
     "concat",
@@ -93,16 +134,25 @@ run(
     "0",
     "-i",
     playlist,
-    "-itsoffset",
-    "12",
     "-i",
-    base,
+    rt.SONG,
     "-map",
-    "0:v",
+    "0:v:0",
     "-map",
-    "1:a",
-    "-c",
-    "copy",
+    "1:a:0",
+    *video,
+    "-af",
+    "asetpts=PTS-STARTPTS,adelay=12000:all=1",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "256k",
+    "-ar",
+    "44100",
+    "-ac",
+    "2",
+    "-map_metadata",
+    "-1",
     "-movflags",
     "+faststart",
     root / "final-PSE.mp4",
